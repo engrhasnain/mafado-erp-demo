@@ -46,3 +46,6 @@ __pycache__/
 backend/.venv/
 *.db
 !.env.example
+
+.vercel
+.env*
