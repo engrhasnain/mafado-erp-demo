@@ -5,8 +5,16 @@
     "api/index.py": {
       "includeFiles": "backend/app/**",
       "excludeFiles": "{node_modules,.next,src,public,legacy-html}/**",
-      "maxDuration": 30
+      "maxDuration": 60
     }
   },
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    }
+  ],
+  "regions": [
+    "iad1"
+  ]
 }
