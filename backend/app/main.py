@@ -391,8 +391,10 @@ def group(user: User = Depends(require("group")), db: Session = Depends(get_db))
 # ---------------- admin ----------------
 @app.post("/admin/reset")
 def reset(user: User = Depends(require("admin"))):
+    from .db import seed_lock
     from .seed import seed
-    seed()
+    with seed_lock():
+        seed()
     return {"ok": True}
 
 

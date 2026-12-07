@@ -9,7 +9,9 @@ import os
 import threading
 from pathlib import Path
 
-from sqlalchemy import create_engine, select
+from contextlib import contextmanager
+
+from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 
@@ -56,14 +58,31 @@ def ensure_db() -> None:
             return
         from .models import User  # noqa: F401  (registers all models)
 
-        Base.metadata.create_all(engine)
-        with SessionLocal() as db:
-            empty = db.scalar(select(User.id).limit(1)) is None
-        if empty:
-            from .seed import seed
+        with seed_lock():
+            Base.metadata.create_all(engine)
+            with SessionLocal() as db:
+                empty = db.scalar(select(User.id).limit(1)) is None
+            if empty:
+                from .seed import seed
 
-            seed()
+                seed()
         _ready = True
+
+
+@contextmanager
+def seed_lock():
+    """On Postgres, several Vercel instances may start at once: only one may create/seed at a time."""
+    if IS_SQLITE:
+        yield
+        return
+    with engine.connect() as conn:
+        conn.execute(text("SELECT pg_advisory_lock(7310042)"))
+        conn.commit()
+        try:
+            yield
+        finally:
+            conn.execute(text("SELECT pg_advisory_unlock(7310042)"))
+            conn.commit()
 
 
 def get_db():

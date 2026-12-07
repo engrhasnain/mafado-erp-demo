@@ -250,6 +250,7 @@ def seed() -> None:
             cos[i] = Company(id=i, name=n, kind=k, legal_name=legal, ruc=ruc(r), address=addr, timbrado=timb, point=point)
             db.add(cos[i])
         db.add_all(User(email=e, name=n, role=r, companies=c, password_hash=hash_password(DEMO_PASSWORD)) for e, n, r, c in USERS)
+        db.flush()  # Postgres enforces foreign keys: parents must exist before children
 
         # ---------- projects, with generated cost history ----------
         chapters: dict[tuple[str, str], Chapter] = {}
@@ -258,6 +259,7 @@ def seed() -> None:
             client, cruc = CLIENTS[pid]
             p = Project(id=pid, company_id=co, name=name, client=client, cost_center=cc, est_hours=est)
             db.add(p)
+            db.flush()
             hour_rows = []
             start = min(c[4] for c in chs)
             # weekly hours history covering ~55% of actual hours
