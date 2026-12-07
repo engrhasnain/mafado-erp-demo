@@ -1,0 +1,5 @@
+# Python dependencies for the Vercel function (api/index.py).
+fastapi>=0.115
+sqlalchemy>=2.0
+pyjwt>=2.8
+psycopg[binary]>=3.2

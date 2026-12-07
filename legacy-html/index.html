@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mafado Group – Operations Platform (Demo)</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#1b2333;--mute:#6b7385;--line:#e2e6ed;--brand:#1f4e79;--brand2:#2f6fab;--ok:#1e8e5a;--warn:#d98a00;--bad:#c8372d;--acc:#e07b24}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:var(--brand);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 20px;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;font-weight:600}header .sp{flex:1}
+header select{padding:6px 10px;border-radius:6px;border:0;font-size:13px}
+header .user{font-size:13px;opacity:.95}header .lnk{color:#cfe0f2;cursor:pointer;font-size:12px;text-decoration:underline}
+.wrap{display:flex;min-height:calc(100vh - 52px)}
+nav{width:210px;background:#fff;border-right:1px solid var(--line);padding:12px 0;flex-shrink:0}
+nav a{display:flex;justify-content:space-between;padding:10px 20px;color:var(--ink);text-decoration:none;cursor:pointer;border-left:3px solid transparent}
+nav a.on{background:#eef3f9;border-left-color:var(--brand);font-weight:600}
+nav .badge{background:var(--bad);color:#fff;border-radius:10px;padding:0 7px;font-size:11px;line-height:18px}
+main{flex:1;padding:22px 26px;overflow:auto;min-width:0}
+h2{margin:0 0 4px;font-size:21px}.sub{color:var(--mute);margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.kpi .l{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.04em}.kpi .v{font-size:21px;font-weight:600;margin-top:6px}.kpi .s{font-size:12px;color:var(--mute);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px}
+.card h3{margin:0 0 12px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;color:var(--mute);text-transform:uppercase;font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover{background:#f6f9fc}tr.tot td{font-weight:600;background:#f7f9fb}
+.bar{height:8px;background:#e8ecf2;border-radius:4px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--brand2)}
+.tag{padding:2px 9px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.t-ok{background:#e3f4ea;color:var(--ok)}.t-warn{background:#fdf1dc;color:var(--warn)}.t-bad{background:#fbe5e3;color:var(--bad)}.t-info{background:#e6eef8;color:var(--brand)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+@media(max-width:1100px){.grid2,.grid3{grid-template-columns:1fr}}
+button{background:var(--brand);color:#fff;border:0;border-radius:6px;padding:7px 13px;cursor:pointer;font-size:13px}
+button.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}button.sm{padding:4px 9px;font-size:12px}
+button.okb{background:var(--ok)}button.badb{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+form.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+form.inline label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:4px}
+input,select.f{padding:7px;border:1px solid #cfd5df;border-radius:6px;font-size:13px;font-family:inherit}
+.note{background:#eef3f9;border-left:3px solid var(--brand);padding:10px 14px;border-radius:6px;margin-bottom:18px;color:#2a3a52}
+.legend{font-size:12px;color:var(--mute);margin-top:6px}.legend b{display:inline-block;width:14px;height:3px;margin:0 5px 0 14px;vertical-align:middle}
+.toast{position:fixed;bottom:22px;right:22px;background:#1b2333;color:#fff;padding:11px 16px;border-radius:8px;opacity:0;transition:.3s;max-width:380px;pointer-events:none}.toast.on{opacity:1}
+.feed div{padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}.feed small{color:var(--mute)}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1f4e79,#2f6fab)}
+.lbox{background:#fff;border-radius:14px;padding:34px;width:720px;max-width:94vw}
+.lbox h1{margin:0;font-size:24px;color:var(--brand)}.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.role{border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer}.role:hover{border-color:var(--brand);background:#f6f9fc}
+.role b{display:block;font-size:15px;margin-bottom:4px}.role span{font-size:12px;color:var(--mute)}
+.gantt{position:relative}.gr{display:flex;align-items:center;height:30px;border-bottom:1px solid #f0f2f6}
+.gr .gl{width:170px;font-size:13px;flex-shrink:0}.gr .gt{position:relative;flex:1;height:100%}
+.gb{position:absolute;top:8px;height:14px;background:#cfdcec;border-radius:3px;overflow:hidden}.gb i{display:block;height:100%;background:var(--brand2)}
+.gb.late i{background:var(--bad)}.today{position:absolute;top:0;bottom:0;width:2px;background:var(--acc)}
+</style>
+</head>
+<body>
+<div id="login"></div>
+<div id="app" style="display:none">
+<header>
+  <h1>▣ Mafado Group · Operations Platform</h1>
+  <span class="sp"></span>
+  <select id="co"></select>
+  <span class="user" id="user"></span>
+  <span class="lnk" onclick="logout()">Switch user</span>
+  <span class="lnk" onclick="resetDemo()">Reset demo</span>
+</header>
+<div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ================= SAMPLE DATA (fictional) =================
+const COMPANIES=[
+ {id:'all',name:'All companies (consolidated)'},{id:'mafado',name:'Mafado – Construction'},
+ {id:'pietra',name:'Pietra – Equipment & Logistics'},{id:'moto',name:'Motorcycle Business'},
+ {id:'dir1',name:'Director A – Sole proprietorship'},{id:'dir2',name:'Director B – Sole proprietorship'}];
+const ROLES={
+ director:{name:'Director',person:'Management',desc:'Sees everything: all companies, all projects, profitability, alerts.',pages:['dash','proj','appr','field','acct','inv','group'],cos:'all'},
+ accountant:{name:'Accountant',person:'Accounting',desc:'Approves costs, manages receivables & payables, exports to Excel.',pages:['dash','proj','appr','acct','group'],cos:'all'},
+ supervisor:{name:'Site supervisor',person:'Ing. de obra',desc:'Logs costs, hours, materials and progress from site (phone or PC).',pages:['field','proj'],cos:['mafado']},
+ workshop:{name:'Workshop / Sales',person:'Moto workshop',desc:'Manages motorcycles and spare parts stock.',pages:['inv'],cos:['moto']}};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const NOW=10.13; // 4 Dec 2026, as month index (Jan 2026 = 0)
+const TODAY='2026-12-04';
+const M=1e6;
+function seed(){return{
+ projects:[
+  {id:'P-101',co:'mafado',name:'Residential Tower Lambaré',client:'Grupo Lambaré SA',cc:'CC-01 Structures',estH:18000,actH:9300,ch:[
+   {n:'Preliminaries',b:180*M,s:175*M,p:100,ps:3,pe:4},{n:'Foundations',b:620*M,s:655*M,p:100,ps:3,pe:6},
+   {n:'Structure',b:1500*M,s:1010*M,p:60,ps:5,pe:14},{n:'Masonry',b:520*M,s:160*M,p:30,ps:9,pe:16},
+   {n:'Installations',b:780*M,s:210*M,p:20,ps:10,pe:18},{n:'Finishes',b:600*M,s:0,p:0,ps:15,pe:20}]},
+  {id:'P-102',co:'mafado',name:'Warehouse San Lorenzo',client:'LogiPar SRL',cc:'CC-02 Industrial',estH:7200,actH:7000,ch:[
+   {n:'Earthworks',b:150*M,s:158*M,p:100,ps:2,pe:3},{n:'Foundations',b:320*M,s:345*M,p:100,ps:3,pe:5},
+   {n:'Steel structure',b:640*M,s:690*M,p:100,ps:4,pe:8},{n:'Roof & cladding',b:380*M,s:360*M,p:85,ps:7,pe:10},
+   {n:'Installations',b:260*M,s:175*M,p:55,ps:8,pe:11},{n:'Floors & finishes',b:100*M,s:10*M,p:10,ps:10,pe:12}]},
+  {id:'P-103',co:'mafado',name:'Clinic Expansion Luque',client:'Sanatorio Luque',cc:'CC-03 Health',estH:9800,actH:2500,ch:[
+   {n:'Demolition',b:120*M,s:115*M,p:100,ps:8,pe:9},{n:'Foundations',b:380*M,s:330*M,p:90,ps:9,pe:11},
+   {n:'Structure',b:900*M,s:240*M,p:25,ps:10,pe:16},{n:'Installations',b:700*M,s:0,p:0,ps:13,pe:20},{n:'Finishes',b:500*M,s:0,p:0,ps:17,pe:22}]},
+  {id:'P-104',co:'mafado',name:'Private House Villa Morra',client:'Fam. Benítez',cc:'CC-04 Residential',estH:3100,actH:3350,ch:[
+   {n:'Structure',b:260*M,s:285*M,p:100,ps:1,pe:5},{n:'Masonry',b:150*M,s:168*M,p:100,ps:4,pe:7},
+   {n:'Installations',b:170*M,s:196*M,p:95,ps:6,pe:10},{n:'Finishes',b:200*M,s:205*M,p:80,ps:9,pe:12}]},
+  {id:'P-201',co:'pietra',name:'Crane rental – Tower Lambaré',client:'Mafado SA (intercompany)',cc:'CC-P1 Rentals',estH:1200,actH:520,ch:[
+   {n:'Mobilization',b:40*M,s:38*M,p:100,ps:9,pe:9.5},{n:'Monthly rental',b:240*M,s:90*M,p:40,ps:9,pe:15},{n:'Operator & maintenance',b:30*M,s:14*M,p:40,ps:9,pe:15}]}],
+ exp:[
+  {id:1,p:'P-101',c:'Structure',date:'2026-11-28',cat:'Materials',desc:'Cement 600 bags',sup:'Cementera Nacional',amt:54*M,st:'approved',by:'Site supervisor'},
+  {id:2,p:'P-101',c:'Structure',date:'2026-11-30',cat:'Labour',desc:'Crew A week 48',sup:'',amt:38*M,st:'approved',by:'Site supervisor'},
+  {id:3,p:'P-102',c:'Installations',date:'2026-12-01',cat:'Subcontract',desc:'Electrical installation stage 2',sup:'ElectroInstal SRL',amt:96*M,st:'approved',by:'Site supervisor'},
+  {id:4,p:'P-104',c:'Finishes',date:'2026-12-02',cat:'Materials',desc:'Porcelain tiles 180 m²',sup:'Cerámicas del Sur',amt:41*M,st:'approved',by:'Site supervisor'},
+  {id:5,p:'P-104',c:'Installations',date:'2026-12-03',cat:'Materials',desc:'Extra plumbing (client change order)',sup:'Sanitarios Asunción',amt:18*M,st:'pending',by:'Site supervisor'},
+  {id:6,p:'P-101',c:'Masonry',date:'2026-12-03',cat:'Materials',desc:'Concrete blocks 4,000 u',sup:'Bloques Paraguay',amt:17*M,st:'pending',by:'Site supervisor'},
+  {id:7,p:'P-103',c:'Structure',date:'2026-12-04',cat:'Equipment',desc:'Excavator rental (Pietra)',sup:'Pietra SA',amt:22*M,st:'pending',by:'Site supervisor'}],
+ hrs:[
+  {p:'P-101',date:'2026-12-03',who:'Crew A (8 workers)',h:72},{p:'P-102',date:'2026-12-03',who:'Electricians (4)',h:36},{p:'P-104',date:'2026-12-03',who:'Finishing crew (3)',h:27}],
+ ar:[
+  {co:'mafado',who:'Grupo Lambaré SA',inv:'001-001-0004521',date:'2026-09-20',due:'2026-10-20',amt:620*M,p:'P-101'},
+  {co:'mafado',who:'LogiPar SRL',inv:'001-001-0004533',date:'2026-11-15',due:'2026-12-15',amt:310*M,p:'P-102'},
+  {co:'mafado',who:'Sanatorio Luque',inv:'001-001-0004540',date:'2026-11-28',due:'2026-12-28',amt:240*M,p:'P-103'},
+  {co:'mafado',who:'Fam. Benítez',inv:'001-001-0004511',date:'2026-10-01',due:'2026-10-31',amt:95*M,p:'P-104'},
+  {co:'pietra',who:'Constructora Norte',inv:'002-001-0000877',date:'2026-10-10',due:'2026-11-10',amt:48*M},
+  {co:'pietra',who:'Mafado SA (intercompany)',inv:'002-001-0000881',date:'2026-11-30',due:'2026-12-30',amt:45*M},
+  {co:'moto',who:'Credit sales – customers',inv:'003-001-0001290',date:'2026-11-10',due:'2026-12-10',amt:27*M},
+  {co:'dir1',who:'Consulting client',inv:'004-001-0000120',date:'2026-11-05',due:'2026-12-05',amt:12*M}],
+ ap:[
+  {co:'mafado',who:'Cementera Nacional',inv:'F-88213',date:'2026-11-05',due:'2026-12-05',amt:162*M},
+  {co:'mafado',who:'Aceros del Paraguay',inv:'F-12044',date:'2026-11-12',due:'2026-12-12',amt:215*M},
+  {co:'mafado',who:'ElectroInstal SRL',inv:'F-3302',date:'2026-10-25',due:'2026-11-25',amt:96*M},
+  {co:'mafado',who:'Pietra SA (intercompany)',inv:'002-001-0000881',date:'2026-11-30',due:'2026-12-30',amt:45*M},
+  {co:'pietra',who:'Repuestos Grúas SA',inv:'F-551',date:'2026-11-18',due:'2026-12-18',amt:31*M},
+  {co:'moto',who:'Moto Importadora',inv:'F-9910',date:'2026-11-20',due:'2026-12-20',amt:410*M},
+  {co:'dir2',who:'Office rent',inv:'R-1122',date:'2026-12-01',due:'2026-12-10',amt:6*M}],
+ inv:[
+  {co:'mafado',type:'Construction materials',sku:'MAT-CEM-50',name:'Cement 50kg bag',qty:340,min:500,unit:'bag',cost:90000,loc:'Main yard'},
+  {co:'mafado',type:'Construction materials',sku:'MAT-REB-12',name:'Rebar 12mm',qty:2100,min:1000,unit:'bar',cost:68000,loc:'Main yard'},
+  {co:'mafado',type:'Construction materials',sku:'MAT-BLK-15',name:'Concrete block 15cm',qty:5200,min:3000,unit:'unit',cost:4200,loc:'Site P-101'},
+  {co:'mafado',type:'Construction materials',sku:'MAT-SND-M3',name:'Washed sand',qty:45,min:60,unit:'m³',cost:160000,loc:'Main yard'},
+  {co:'pietra',type:'Equipment',sku:'EQ-CRN-01',name:'Tower crane 8t',qty:2,min:1,unit:'unit',cost:850*M,loc:'Rented – P-101'},
+  {co:'pietra',type:'Equipment',sku:'EQ-EXC-02',name:'Excavator 20t',qty:1,min:1,unit:'unit',cost:620*M,loc:'Rented – P-103'},
+  {co:'moto',type:'Motorcycles',sku:'MOTO-150-RD',name:'Motorcycle 150cc red',qty:14,min:10,unit:'unit',cost:9.8*M,loc:'Showroom'},
+  {co:'moto',type:'Motorcycles',sku:'MOTO-250-BK',name:'Motorcycle 250cc black',qty:3,min:5,unit:'unit',cost:17.5*M,loc:'Showroom'},
+  {co:'moto',type:'Spare parts',sku:'SP-BRK-150',name:'Brake pads 150cc',qty:62,min:40,unit:'set',cost:85000,loc:'Workshop'},
+  {co:'moto',type:'Spare parts',sku:'SP-CHN-428',name:'Chain kit 428',qty:9,min:20,unit:'kit',cost:210000,loc:'Workshop'}],
+ mov:[{date:'2026-12-02',sku:'MAT-CEM-50',q:-160,ref:'Issued to P-101 / Structure'},{date:'2026-12-01',sku:'MOTO-150-RD',q:-2,ref:'Sale – invoice 003-001-0001288'}],
+ fin:{mafado:{rev:[1450,1620,1380,1710,1890,1760],cost:[1240,1390,1300,1450,1610,1580]},pietra:{rev:[180,195,210,190,230,240],cost:[120,130,140,128,150,155]},
+  moto:{rev:[320,290,350,410,380,450],cost:[260,240,290,330,310,360]},dir1:{rev:[40,42,38,45,44,47],cost:[22,25,21,26,24,27]},dir2:{rev:[30,28,33,35,31,36],cost:[18,17,20,21,19,22]}},
+ log:[{t:'04 Dec 08:12',who:'Site supervisor',msg:'Logged excavator rental ₲ 22 M on P-103 (pending approval)'},
+      {t:'03 Dec 17:40',who:'Site supervisor',msg:'Logged 72 h for Crew A on P-101'},{t:'03 Dec 11:05',who:'Accountant',msg:'Registered payment from LogiPar SRL'}],
+ nid:8};}
+const KEY='mafado_demo_v2';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||seed();
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+
+// ================= HELPERS =================
+const $=s=>document.querySelector(s);
+const gs=n=>'₲ '+Math.round(n).toLocaleString('es-PY');
+const gsM=n=>'₲ '+(n/M).toLocaleString('es-PY',{maximumFractionDigits:0})+' M';
+const pct=(n,d=1)=>(n>0?'+':'')+n.toFixed(d)+'%';
+const clamp=x=>Math.max(0,Math.min(1,x));
+const mlabel=m=>MON[((Math.floor(m)%12)+12)%12]+' '+(26+Math.floor(m/12));
+let role=null,co='all',page='dash',sel=null;
+const inCo=r=>co==='all'||r.co===co;
+const P=id=>S.projects.find(p=>p.id===id);
+function calc(p){
+ const b=p.ch.reduce((a,c)=>a+c.b,0),s=p.ch.reduce((a,c)=>a+c.s,0),e=p.ch.reduce((a,c)=>a+c.b*c.p/100,0);
+ const prog=e/b*100,plan=planAt(p,NOW),cdev=e?(s-e)/e*100:0,sched=prog-plan;
+ const eh=p.estH*prog/100,hdev=eh?(p.actH-eh)/eh*100:0,eac=prog?s/prog*100:b;
+ const start=Math.min(...p.ch.map(c=>c.ps)),end=Math.max(...p.ch.map(c=>c.pe));
+ let st=['On track','t-ok'];if(cdev>10||sched<-10||hdev>15)st=['Critical','t-bad'];else if(cdev>3||sched<-4||hdev>5)st=['At risk','t-warn'];
+ return{b,s,e,prog,plan,cdev,sched,hdev,eac,start,end,st,margin:(b-eac)};}
+function planAt(p,m){const b=p.ch.reduce((a,c)=>a+c.b,0);return p.ch.reduce((a,c)=>a+c.b*clamp((m-c.ps)/(c.pe-c.ps)),0)/b*100;}
+const pend=()=>S.exp.filter(e=>e.st==='pending'&&inCo(P(e.p)));
+function aging(r){const d=(new Date(TODAY)-new Date(r.due))/864e5;return d<=0?'Current':d<=30?'1–30 days':d<=60?'31–60 days':'60+ days';}
+const agCls=a=>a==='Current'?'t-ok':a==='1–30 days'?'t-warn':'t-bad';
+function log(msg){S.log.unshift({t:new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).replace(',',''),who:ROLES[role].name,msg});save();}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600);}
+function csv(rows,name){const s=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv'}));a.download=name;a.click();toast('Exported '+name+' (opens in Excel)');}
+const stTag=st=>`<span class="tag ${st[1]}">${st[0]}</span>`;
+const devCls=d=>d>10?'bad':d>3?'warn':'ok';
+
+// ================= LOGIN / SHELL =================
+function showLogin(){$('#app').style.display='none';$('#login').style.display='flex';
+ $('#login').innerHTML=`<div class="lbox"><h1>▣ Mafado Group</h1><div class="sub" style="margin:6px 0 0">Operations Platform · demo with sample data. Choose who you are:</div>
+ <div class="roles">${Object.entries(ROLES).map(([k,r])=>`<div class="role" onclick="login('${k}')"><b>${r.name}</b><span>${r.desc}</span></div>`).join('')}</div>
+ <div class="sub" style="margin:18px 0 0;font-size:12px">Each user only sees the companies and modules they need. Data is entered once and shared by everyone.</div></div>`;}
+function login(k){role=k;const r=ROLES[k];co=r.cos==='all'?'all':r.cos[0];page=r.pages[0];sel=null;
+ $('#login').style.display='none';$('#app').style.display='block';
+ const cos=r.cos==='all'?COMPANIES:COMPANIES.filter(c=>r.cos.includes(c.id));
+ $('#co').innerHTML=cos.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');$('#co').value=co;
+ $('#user').textContent='👤 '+r.name;render();}
+function logout(){showLogin();}
+function resetDemo(){if(confirm('Reset all demo data to the original sample?')){S=seed();save();render();toast('Demo data reset');}}
+$('#co').onchange=e=>{co=e.target.value;sel=null;render();};
+const NAV={dash:'📊 Dashboard',proj:'🏗️ Projects',appr:'✅ Approvals',field:'📱 Field Entry',acct:'💰 Accounting',inv:'📦 Inventory',group:'🏢 Group Overview'};
+function go(p){page=p;sel=null;render();window.scrollTo(0,0);}
+function render(){
+ $('#nav').innerHTML=ROLES[role].pages.map(k=>`<a class="${page===k?'on':''}" onclick="go('${k}')"><span>${NAV[k]}</span>${k==='appr'&&pend().length?`<span class="badge">${pend().length}</span>`:''}</a>`).join('');
+ $('#main').innerHTML=({dash:pgDash,proj:pgProj,appr:pgAppr,field:pgField,acct:pgAcct,inv:pgInv,group:pgGroup})[page]();}
+
+// ================= DASHBOARD =================
+function pgDash(){
+ const PS=S.projects.filter(inCo),C=PS.map(calc);
+ const bud=C.reduce((a,c)=>a+c.b,0),spent=C.reduce((a,c)=>a+c.s,0),over=C.reduce((a,c)=>a+Math.max(0,c.s-c.e),0);
+ const ar=S.ar.filter(inCo),ap=S.ap.filter(inCo),sum=a=>a.reduce((s,r)=>s+r.amt,0);
+ const arO=ar.filter(r=>aging(r)!=='Current'),apW=ap.filter(r=>(new Date(r.due)-new Date(TODAY))/864e5<=10);
+ const low=S.inv.filter(inCo).filter(i=>i.qty<i.min);
+ const alerts=[];
+ PS.forEach((p,i)=>{const c=C[i];if(c.cdev>3)alerts.push([`<b>${p.name}</b>: cost ${pct(c.cdev)} vs work done (${gsM(c.s-c.e)} over)`,c.cdev>10?'t-bad':'t-warn','Cost',`openProj('${p.id}')`]);
+  if(c.sched<-4)alerts.push([`<b>${p.name}</b>: ${Math.abs(c.sched).toFixed(0)} pts behind schedule`,c.sched<-10?'t-bad':'t-warn','Schedule',`openProj('${p.id}')`]);
+  if(c.hdev>5)alerts.push([`<b>${p.name}</b>: hours ${pct(c.hdev,0)} over estimate`,c.hdev>15?'t-bad':'t-warn','Hours',`openProj('${p.id}')`]);});
+ arO.forEach(r=>alerts.push([`Overdue invoice <b>${r.who}</b> – ${gsM(r.amt)} (${aging(r)})`,'t-bad','Collect',`go('acct')`]));
+ if(pend().length)alerts.push([`${pend().length} site costs waiting for approval`,'t-info','Approve',`go('appr')`]);
+ low.forEach(i=>alerts.push([`Low stock <b>${i.name}</b> – ${i.qty} of min ${i.min}`,'t-warn','Reorder',`go('inv')`]));
+ return `<h2>Management Dashboard</h2><div class="sub">Live status as of 04 Dec 2026 · ${COMPANIES.find(c=>c.id===co).name} · no manual consolidation</div>
+ <div class="kpis">
+  <div class="kpi"><div class="l">Active projects</div><div class="v">${PS.length}</div><div class="s">${C.filter(c=>c.st[1]!=='t-ok').length} need attention</div></div>
+  <div class="kpi"><div class="l">Contracted budget</div><div class="v">${gsM(bud)}</div><div class="s">spent ${gsM(spent)}</div></div>
+  <div class="kpi"><div class="l">Cost overrun to date</div><div class="v ${over?'bad':'ok'}">${gsM(over)}</div><div class="s">vs value of work done</div></div>
+  <div class="kpi"><div class="l">Receivable</div><div class="v">${gsM(sum(ar))}</div><div class="s bad">${gsM(sum(arO))} overdue</div></div>
+  <div class="kpi"><div class="l">Payable</div><div class="v">${gsM(sum(ap))}</div><div class="s">${gsM(sum(apW))} due in 10 days</div></div>
+  <div class="kpi"><div class="l">Cash position (AR – AP)</div><div class="v ${sum(ar)-sum(ap)<0?'bad':'ok'}">${gsM(sum(ar)-sum(ap))}</div></div>
+ </div>
+ <div class="grid3">
+  <div class="card"><h3>⚠️ What needs attention today <span class="tag t-info">${alerts.length}</span></h3><table>
+   ${alerts.map(a=>`<tr class="click" onclick="${a[3]}"><td>${a[0]}</td><td class="n"><span class="tag ${a[1]}">${a[2]}</span></td></tr>`).join('')||'<tr><td>All clear 🎉</td></tr>'}</table></div>
+  <div class="card"><h3>Recent activity</h3><div class="feed">${S.log.slice(0,8).map(l=>`<div>${l.msg}<br><small>${l.t} · ${l.who}</small></div>`).join('')}</div></div>
+ </div>
+ <div class="card"><h3>Project portfolio <button class="ghost sm" onclick="go('proj')">Open projects →</button></h3>${projTable(PS)}</div>
+ <div class="card"><h3>Revenue vs cost – last 6 months (₲ M)</h3>${barChart()}</div>`;}
+function barChart(){
+ const ids=co==='all'?Object.keys(S.fin):[co],rev=[0,0,0,0,0,0],cost=[0,0,0,0,0,0];
+ ids.forEach(i=>S.fin[i].rev.forEach((v,k)=>{rev[k]+=v;cost[k]+=S.fin[i].cost[k];}));
+ const max=Math.max(...rev)*1.15,W=720,H=190,bw=W/6;
+ let g='';rev.forEach((r,k)=>{const x=k*bw+bw*.2,h1=r/max*H,h2=cost[k]/max*H;
+  g+=`<rect x="${x}" y="${H-h1}" width="${bw*.28}" height="${h1}" fill="#1f4e79" rx="2"/><rect x="${x+bw*.3}" y="${H-h2}" width="${bw*.28}" height="${h2}" fill="#9fb7d1" rx="2"/>
+  <text x="${x+bw*.29}" y="${H+16}" font-size="12" fill="#6b7385" text-anchor="middle">${MON[6+k]}</text><text x="${x+bw*.14}" y="${H-h1-4}" font-size="10" fill="#1b2333" text-anchor="middle">${r}</text>`;});
+ return `<svg viewBox="0 0 ${W} ${H+22}" width="100%" style="max-height:240px">${g}</svg>
+ <div class="legend"><b style="background:#1f4e79;height:10px;width:10px"></b>Revenue <b style="background:#9fb7d1;height:10px;width:10px"></b>Cost · December margin: <b style="background:none;width:auto;margin:0;color:var(--ink)">${((rev[5]-cost[5])/rev[5]*100).toFixed(1)}%</b></div>`;}
+function projTable(PS){
+ return `<table><tr><th>Project</th><th class="n">Budget</th><th class="n">Spent</th><th>Progress (actual / plan)</th><th class="n">Cost dev.</th><th class="n">Hours dev.</th><th class="n">Forecast final cost</th><th>Status</th></tr>
+ ${PS.map(p=>{const c=calc(p);return `<tr class="click" onclick="openProj('${p.id}')"><td><b>${p.name}</b><br><small style="color:var(--mute)">${p.id} · ${p.client} · ${p.cc}</small></td>
+  <td class="n">${gsM(c.b)}</td><td class="n">${gsM(c.s)}</td>
+  <td><div class="bar"><i style="width:${c.prog}%"></i></div><small>${c.prog.toFixed(0)}% / ${c.plan.toFixed(0)}% plan</small></td>
+  <td class="n ${devCls(c.cdev)}">${pct(c.cdev)}</td><td class="n ${devCls(c.hdev)}">${pct(c.hdev,0)}</td>
+  <td class="n ${c.eac>c.b?'bad':''}">${gsM(c.eac)}</td><td>${stTag(c.st)}</td></tr>`}).join('')}</table>`;}
+
+// ================= PROJECTS =================
+function openProj(id){page='proj';sel=id;render();window.scrollTo(0,0);}
+function pgProj(){
+ if(!sel)return `<h2>Projects</h2><div class="sub">Budget, cost, hours and schedule for every project. Click one for detail.</div>
+  <div class="card">${projTable(S.projects.filter(inCo))}</div>`;
+ const p=P(sel),c=calc(p),ex=S.exp.filter(e=>e.p===p.id),hr=S.hrs.filter(h=>h.p===p.id);
+ return `<button class="ghost sm" onclick="go('proj')">← All projects</button>
+ <h2 style="margin-top:12px">${p.name} ${stTag(c.st)}</h2><div class="sub">${p.id} · Client: ${p.client} · ${p.cc} · ${mlabel(c.start)} → ${mlabel(c.end)}</div>
+ <div class="kpis">
+  <div class="kpi"><div class="l">Budget</div><div class="v">${gsM(c.b)}</div></div>
+  <div class="kpi"><div class="l">Spent to date</div><div class="v">${gsM(c.s)}</div><div class="s">${(c.s/c.b*100).toFixed(0)}% of budget</div></div>
+  <div class="kpi"><div class="l">Value of work done</div><div class="v">${gsM(c.e)}</div><div class="s">${c.prog.toFixed(1)}% complete</div></div>
+  <div class="kpi"><div class="l">Cost deviation</div><div class="v ${devCls(c.cdev)}">${gsM(c.s-c.e)}</div><div class="s">${pct(c.cdev)}</div></div>
+  <div class="kpi"><div class="l">Schedule</div><div class="v ${c.sched<-4?'bad':'ok'}">${c.sched>=0?'+':''}${c.sched.toFixed(0)} pts</div><div class="s">plan today ${c.plan.toFixed(0)}%</div></div>
+  <div class="kpi"><div class="l">Hours actual / earned</div><div class="v ${devCls(c.hdev)}">${p.actH.toLocaleString()}</div><div class="s">vs ${Math.round(p.estH*c.prog/100).toLocaleString()} earned · ${p.estH.toLocaleString()} total est.</div></div>
+  <div class="kpi"><div class="l">Forecast final cost</div><div class="v ${c.eac>c.b?'bad':'ok'}">${gsM(c.eac)}</div><div class="s">${c.eac>c.b?'over':'under'} budget by ${gsM(Math.abs(c.b-c.eac))}</div></div>
+ </div>
+ <div class="card"><h3>Budget by chapter – estimated vs actual <button class="ghost sm" onclick="expProj('${p.id}')">⬇ Export to Excel</button></h3>
+ <table><tr><th>Chapter</th><th class="n">Budget</th><th class="n">Spent</th><th>Progress</th><th class="n">Value of work</th><th class="n">Deviation</th><th class="n">Forecast</th></tr>
+ ${p.ch.map(h=>{const e=h.b*h.p/100,d=e?(h.s-e)/e*100:(h.s?100:0),f=h.p?h.s/h.p*100:h.b;
+  return `<tr><td>${h.n}</td><td class="n">${gsM(h.b)}</td><td class="n">${gsM(h.s)}</td><td><div class="bar"><i style="width:${h.p}%"></i></div><small>${h.p}%</small></td>
+  <td class="n">${gsM(e)}</td><td class="n ${devCls(d)}">${h.s||e?pct(d):'—'}</td><td class="n ${f>h.b*1.03?'bad':''}">${gsM(f)}</td></tr>`}).join('')}
+ <tr class="tot"><td>Total</td><td class="n">${gsM(c.b)}</td><td class="n">${gsM(c.s)}</td><td>${c.prog.toFixed(0)}%</td><td class="n">${gsM(c.e)}</td><td class="n ${devCls(c.cdev)}">${pct(c.cdev)}</td><td class="n">${gsM(c.eac)}</td></tr></table></div>
+ <div class="grid2">
+  <div class="card"><h3>Progress curve – plan vs actual</h3>${sCurve(p,c)}</div>
+  <div class="card"><h3>Schedule by chapter</h3>${gantt(p,c)}</div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3>Costs registered</h3><table><tr><th>Date</th><th>Chapter</th><th>Description</th><th class="n">Amount</th><th></th></tr>
+  ${ex.map(e=>`<tr><td>${e.date}</td><td>${e.c}</td><td>${e.desc}<br><small style="color:var(--mute)">${e.sup||e.cat}</small></td><td class="n">${gs(e.amt)}</td><td>${e.st==='pending'?'<span class="tag t-warn">Pending</span>':e.st==='rejected'?'<span class="tag t-bad">Rejected</span>':'<span class="tag t-ok">Approved</span>'}</td></tr>`).join('')||'<tr><td colspan=5>No entries</td></tr>'}</table></div>
+  <div class="card"><h3>Hours logged</h3><table><tr><th>Date</th><th>Crew</th><th class="n">Hours</th></tr>
+  ${hr.map(h=>`<tr><td>${h.date}</td><td>${h.who}</td><td class="n">${h.h}</td></tr>`).join('')||'<tr><td colspan=3>No entries</td></tr>'}</table>
+  <h3 style="margin-top:18px">Client invoicing</h3><table>${S.ar.filter(r=>r.p===p.id).map(r=>`<tr><td>${r.inv}</td><td>due ${r.due}</td><td class="n">${gsM(r.amt)}</td><td><span class="tag ${agCls(aging(r))}">${aging(r)}</span></td></tr>`).join('')||'<tr><td>No open invoices</td></tr>'}</table></div>
+ </div>`;}
+function sCurve(p,c){
+ const W=460,H=200,L=34,x0=c.start,x1=c.end,X=m=>L+(m-x0)/(x1-x0)*(W-L-8),Y=v=>H-v/100*(H-12);
+ const steps=40;let plan='',act='',cost='';const pn=planAt(p,NOW)||1;
+ for(let i=0;i<=steps;i++){const m=x0+(x1-x0)*i/steps;plan+=(i?'L':'M')+X(m)+','+Y(planAt(p,m));
+  if(m<=NOW){const f=planAt(p,m)/pn;act+=(act?'L':'M')+X(m)+','+Y(c.prog*f);cost+=(cost?'L':'M')+X(m)+','+Y(c.s/c.b*100*f);}}
+ act+='L'+X(NOW)+','+Y(c.prog);cost+='L'+X(NOW)+','+Y(c.s/c.b*100);
+ let grid='';[0,25,50,75,100].forEach(v=>grid+=`<line x1="${L}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef1f5"/><text x="${L-5}" y="${Y(v)+4}" font-size="10" fill="#6b7385" text-anchor="end">${v}%</text>`);
+ for(let m=Math.ceil(x0);m<=x1;m+=Math.max(1,Math.round((x1-x0)/6)))grid+=`<text x="${X(m)}" y="${H+14}" font-size="10" fill="#6b7385" text-anchor="middle">${mlabel(m)}</text>`;
+ return `<svg viewBox="0 0 ${W} ${H+18}" width="100%">${grid}
+ <line x1="${X(NOW)}" x2="${X(NOW)}" y1="0" y2="${H}" stroke="#e07b24" stroke-dasharray="3,3"/><text x="${X(NOW)+4}" y="12" font-size="10" fill="#e07b24">today</text>
+ <path d="${plan}" fill="none" stroke="#9aa5b8" stroke-width="2" stroke-dasharray="5,4"/><path d="${act}" fill="none" stroke="#2f6fab" stroke-width="2.5"/><path d="${cost}" fill="none" stroke="#c8372d" stroke-width="2"/></svg>
+ <div class="legend"><b style="background:#9aa5b8"></b>Planned progress<b style="background:#2f6fab"></b>Actual progress<b style="background:#c8372d"></b>Cost spent (% of budget)</div>
+ <div class="sub" style="margin:8px 0 0;font-size:12px">When the red line is above the blue one, money is being spent faster than work is being done.</div>`;}
+function gantt(p,c){
+ const x0=c.start,x1=c.end,X=m=>(m-x0)/(x1-x0)*100;
+ return `<div class="gantt">${p.ch.map(h=>{const pl=clamp((NOW-h.ps)/(h.pe-h.ps))*100,late=h.p<pl-10;
+  return `<div class="gr"><div class="gl">${h.n} <small style="color:var(--mute)">${h.p}%</small></div><div class="gt">
+  <div class="gb ${late?'late':''}" style="left:${X(h.ps)}%;width:${X(h.pe)-X(h.ps)}%" title="${mlabel(h.ps)} → ${mlabel(h.pe)} · plan ${pl.toFixed(0)}% · actual ${h.p}%"><i style="width:${h.p}%"></i></div>
+  <div class="today" style="left:${X(NOW)}%"></div></div></div>`}).join('')}</div>
+  <div class="legend"><b style="background:#2f6fab;height:10px"></b>Done <b style="background:#cfdcec;height:10px"></b>Remaining <b style="background:#c8372d;height:10px"></b>Behind plan <b style="background:#e07b24;height:10px;width:3px"></b>Today</div>`;}
+function expProj(id){const p=P(id);csv([['Chapter','Budget','Spent','Progress %','Value of work','Deviation'],...p.ch.map(h=>[h.n,h.b,h.s,h.p,h.b*h.p/100,h.s-h.b*h.p/100])],id+'_budget.csv');}
+
+// ================= APPROVALS =================
+function pgAppr(){
+ const L=pend(),done=S.exp.filter(e=>e.st!=='pending'&&inCo(P(e.p))).slice(0,6);
+ return `<h2>Approvals</h2><div class="sub">Costs logged on site wait here. One click posts them to the project budget and to accounts payable. Nothing is typed twice.</div>
+ <div class="card"><h3>Waiting for approval <span class="tag t-warn">${L.length}</span></h3><table><tr><th>Date</th><th>Project / chapter</th><th>Description</th><th>Supplier</th><th class="n">Amount</th><th>Budget impact</th><th></th></tr>
+ ${L.map(e=>{const p=P(e.p),h=p.ch.find(x=>x.n===e.c),left=h.b-h.s;
+  return `<tr><td>${e.date}<br><small style="color:var(--mute)">${e.by}</small></td><td><b>${p.name}</b><br><small>${e.c}</small></td><td>${e.desc}</td><td>${e.sup||'—'}</td><td class="n">${gs(e.amt)}</td>
+  <td><small class="${e.amt>left?'bad':'ok'}">${e.amt>left?'⚠ exceeds chapter budget by '+gsM(e.amt-left):'within budget ('+gsM(left)+' left)'}</small></td>
+  <td class="n"><button class="okb sm" onclick="approve(${e.id})">Approve</button> <button class="badb sm" onclick="reject(${e.id})">Reject</button></td></tr>`}).join('')||'<tr><td colspan=7>Nothing pending 👍</td></tr>'}</table></div>
+ <div class="card"><h3>Recently decided</h3><table>${done.map(e=>`<tr><td>${e.date}</td><td>${P(e.p).name} · ${e.c}</td><td>${e.desc}</td><td class="n">${gs(e.amt)}</td><td><span class="tag ${e.st==='approved'?'t-ok':'t-bad'}">${e.st}</span></td></tr>`).join('')}</table></div>`;}
+function approve(id){const e=S.exp.find(x=>x.id===id),p=P(e.p);e.st='approved';p.ch.find(x=>x.n===e.c).s+=e.amt;
+ if(e.sup)S.ap.push({co:p.co,who:e.sup,inv:'(to receive)',date:TODAY,due:'2027-01-03',amt:e.amt});
+ log(`Approved ${gsM(e.amt)} – ${e.desc} on ${p.id} → posted to budget${e.sup?' and payables':''}`);toast('Approved → project cost and accounts payable updated');render();}
+function reject(id){const e=S.exp.find(x=>x.id===id);e.st='rejected';log(`Rejected ${e.desc} on ${e.p}`);toast('Rejected – supervisor notified');render();}
+
+// ================= FIELD ENTRY =================
+function pgField(){
+ const PS=S.projects.filter(inCo),opts=PS.map(p=>`<option value="${p.id}">${p.id} – ${p.name}</option>`).join('');
+ const chOpts=id=>P(id).ch.map(h=>`<option>${h.n}</option>`).join('');const f=PS[0]?.id;
+ return `<h2>Field Entry</h2><div class="sub">For site supervisors, on a phone or PC. Enter it once, and it flows to projects, accounting and inventory.</div>
+ <div class="note">Today this information travels by WhatsApp, email and Excel, and gets re-typed several times. Here it is captured <b>once, at the source</b>, with who and when, ready for approval.</div>
+ <div class="card"><h3>1 · Log a cost</h3><form class="inline" onsubmit="event.preventDefault();addExp(this)">
+  <label>Project<select class="f" name="p" onchange="this.form.c.innerHTML=chOpts(this.value)">${opts}</select></label>
+  <label>Chapter<select class="f" name="c">${f?chOpts(f):''}</select></label>
+  <label>Type<select class="f" name="cat"><option>Materials</option><option>Labour</option><option>Subcontract</option><option>Equipment</option><option>Other</option></select></label>
+  <label>Description<input name="desc" required placeholder="e.g. 200 bags cement" size="22"></label>
+  <label>Supplier<input name="sup" placeholder="e.g. Cementera Nacional"></label>
+  <label>Amount (₲)<input name="amt" type="number" required placeholder="18000000"></label>
+  <label>Invoice photo<input type="file" accept="image/*" style="width:180px"></label>
+  <button>Send for approval</button></form></div>
+ <div class="card"><h3>2 · Log hours worked</h3><form class="inline" onsubmit="event.preventDefault();addHrs(this)">
+  <label>Project<select class="f" name="p">${opts}</select></label><label>Crew / worker<input name="who" required placeholder="Crew B (5 workers)"></label>
+  <label>Hours<input name="h" type="number" required placeholder="40"></label><button>Save hours</button></form></div>
+ <div class="card"><h3>3 · Materials taken from stock</h3><form class="inline" onsubmit="event.preventDefault();useMat(this)">
+  <label>Project<select class="f" name="p" onchange="this.form.c.innerHTML=chOpts(this.value)">${opts}</select></label>
+  <label>Chapter<select class="f" name="c">${f?chOpts(f):''}</select></label>
+  <label>Item<select class="f" name="sku">${S.inv.filter(i=>i.type==='Construction materials').map(i=>`<option value="${i.sku}">${i.name} (${i.qty} ${i.unit} in stock)</option>`).join('')}</select></label>
+  <label>Quantity<input name="q" type="number" required placeholder="50"></label><button>Issue to project</button></form></div>
+ <div class="card"><h3>4 · Update progress</h3><form class="inline" onsubmit="event.preventDefault();setProg(this)">
+  <label>Project<select class="f" name="p" onchange="this.form.c.innerHTML=chOpts(this.value)">${opts}</select></label>
+  <label>Chapter<select class="f" name="c">${f?chOpts(f):''}</select></label>
+  <label>Progress %<input name="v" type="number" min="0" max="100" required placeholder="65"></label><button>Update</button></form></div>`;}
+function chOpts(id){return P(id).ch.map(h=>`<option>${h.n}</option>`).join('');}
+function addExp(f){const p=P(f.p.value);S.exp.unshift({id:S.nid++,p:p.id,c:f.c.value,date:TODAY,cat:f.cat.value,desc:f.desc.value,sup:f.sup.value,amt:+f.amt.value,st:'pending',by:ROLES[role].name});
+ log(`Logged ${gsM(+f.amt.value)} – ${f.desc.value} on ${p.id} (pending approval)`);toast('Sent to management for approval');f.reset();render();}
+function addHrs(f){const p=P(f.p.value),h=+f.h.value;S.hrs.unshift({p:p.id,date:TODAY,who:f.who.value,h});p.actH+=h;log(`Logged ${h} h for ${f.who.value} on ${p.id}`);toast('Hours saved → project hours updated');f.reset();}
+function useMat(f){const i=S.inv.find(x=>x.sku===f.sku.value),q=+f.q.value,p=P(f.p.value);
+ if(q>i.qty)return toast('Not enough stock – only '+i.qty+' '+i.unit);
+ i.qty-=q;const v=q*i.cost;p.ch.find(x=>x.n===f.c.value).s+=v;
+ S.exp.unshift({id:S.nid++,p:p.id,c:f.c.value,date:TODAY,cat:'Materials',desc:`${q} × ${i.name} (from stock)`,sup:'',amt:v,st:'approved',by:ROLES[role].name});
+ S.mov.unshift({date:TODAY,sku:i.sku,q:-q,ref:`Issued to ${p.id} / ${f.c.value}`});
+ log(`Issued ${q} ${i.unit} ${i.name} to ${p.id} → ${gsM(v)} charged, stock now ${i.qty}`);toast(`Stock reduced · ${gs(v)} charged to ${p.id}${i.qty<i.min?' · ⚠ below minimum!':''}`);render();}
+function setProg(f){const p=P(f.p.value),h=p.ch.find(x=>x.n===f.c.value);h.p=Math.min(100,+f.v.value);log(`Progress ${p.id} / ${h.n} set to ${h.p}%`);toast('Progress updated → dashboards recalculated');f.reset();}
+
+// ================= ACCOUNTING =================
+function pgAcct(){
+ const ar=S.ar.filter(inCo),ap=S.ap.filter(inCo),sum=a=>a.reduce((s,r)=>s+r.amt,0),B=['Current','1–30 days','31–60 days','60+ days'];
+ const row=(r,k)=>`<tr><td><b>${r.who}</b><br><small style="color:var(--mute)">${COMPANIES.find(c=>c.id===r.co).name}</small></td><td>${r.inv}</td><td>${r.due}</td><td class="n">${gs(r.amt)}</td><td><span class="tag ${agCls(aging(r))}">${aging(r)}</span></td><td class="n"><button class="ghost sm" onclick="pay('${k}','${r.inv}','${r.who}')">${k==='ar'?'Register receipt':'Register payment'}</button></td></tr>`;
+ const agingRow=a=>B.map(b=>`<td class="n ${b==='Current'?'':'bad'}">${gsM(sum(a.filter(r=>aging(r)===b)))}</td>`).join('');
+ const bal={};ar.forEach(r=>bal[r.who]=(bal[r.who]||0)+r.amt);const sb={};ap.forEach(r=>sb[r.who]=(sb[r.who]||0)+r.amt);
+ return `<h2>Accounting</h2><div class="sub">Receivables and payables fed straight from operations. Approved site costs arrive here automatically.</div>
+ <div class="kpis"><div class="kpi"><div class="l">Accounts receivable</div><div class="v">${gsM(sum(ar))}</div></div>
+ <div class="kpi"><div class="l">Accounts payable</div><div class="v">${gsM(sum(ap))}</div></div>
+ <div class="kpi"><div class="l">Net position</div><div class="v ${sum(ar)-sum(ap)<0?'bad':'ok'}">${gsM(sum(ar)-sum(ap))}</div></div>
+ <div class="kpi"><div class="l">Overdue receivables</div><div class="v bad">${gsM(sum(ar.filter(r=>aging(r)!=='Current')))}</div></div></div>
+ <div class="card"><h3>Aging summary</h3><table><tr><th></th>${B.map(b=>`<th class="n">${b}</th>`).join('')}</tr><tr><td><b>Receivable</b></td>${agingRow(ar)}</tr><tr><td><b>Payable</b></td>${agingRow(ap)}</tr></table></div>
+ <div class="card"><h3>Accounts receivable – customers <button class="ghost sm" onclick="expAcct('ar')">⬇ Export to Excel</button></h3><table><tr><th>Customer</th><th>Invoice</th><th>Due</th><th class="n">Amount</th><th>Aging</th><th></th></tr>${ar.map(r=>row(r,'ar')).join('')||'<tr><td>None</td></tr>'}</table></div>
+ <div class="card"><h3>Accounts payable – suppliers <button class="ghost sm" onclick="expAcct('ap')">⬇ Export to Excel</button></h3><table><tr><th>Supplier</th><th>Invoice</th><th>Due</th><th class="n">Amount</th><th>Aging</th><th></th></tr>${ap.map(r=>row(r,'ap')).join('')||'<tr><td>None</td></tr>'}</table></div>
+ <div class="grid2"><div class="card"><h3>Customer balances</h3><table>${Object.entries(bal).map(([c,v])=>`<tr><td>${c}</td><td class="n">${gs(v)}</td></tr>`).join('')}</table></div>
+ <div class="card"><h3>Supplier balances</h3><table>${Object.entries(sb).map(([c,v])=>`<tr><td>${c}</td><td class="n">${gs(v)}</td></tr>`).join('')}</table></div></div>`;}
+function pay(k,inv,who){const r=S[k].find(x=>x.inv===inv&&x.who===who);S[k]=S[k].filter(x=>x!==r);log(`${k==='ar'?'Received':'Paid'} ${gsM(r.amt)} – ${who} (${inv})`);toast(k==='ar'?'Receipt registered':'Payment registered');render();}
+function expAcct(k){csv([[k==='ar'?'Customer':'Supplier','Company','Invoice','Issued','Due','Amount','Aging'],...S[k].filter(inCo).map(r=>[r.who,r.co,r.inv,r.date,r.due,r.amt,aging(r)])],k==='ar'?'receivables.csv':'payables.csv');}
+
+// ================= INVENTORY =================
+function pgInv(){
+ const I=S.inv.filter(inCo),types=[...new Set(I.map(i=>i.type))],skus=I.map(i=>i.sku);
+ return `<h2>Inventory</h2><div class="sub">Construction materials, equipment, motorcycles and spare parts. Every movement is traced.</div>
+ <div class="kpis"><div class="kpi"><div class="l">Stock value</div><div class="v">${gsM(I.reduce((a,i)=>a+i.qty*i.cost,0))}</div></div>
+ <div class="kpi"><div class="l">Items</div><div class="v">${I.length}</div></div>
+ <div class="kpi"><div class="l">Below minimum</div><div class="v ${I.some(i=>i.qty<i.min)?'bad':'ok'}">${I.filter(i=>i.qty<i.min).length}</div></div></div>
+ ${types.map(t=>`<div class="card"><h3>${t}</h3><table><tr><th>SKU</th><th>Item</th><th>Location</th><th class="n">Qty</th><th class="n">Min</th><th class="n">Unit cost</th><th class="n">Value</th><th>Status</th><th></th></tr>
+ ${I.filter(i=>i.type===t).map(i=>`<tr><td>${i.sku}</td><td>${i.name}</td><td>${i.loc}</td><td class="n">${i.qty} ${i.unit}</td><td class="n">${i.min}</td><td class="n">${gs(i.cost)}</td><td class="n">${gsM(i.qty*i.cost)}</td>
+ <td>${i.qty<i.min?'<span class="tag t-bad">Reorder</span>':'<span class="tag t-ok">OK</span>'}</td>
+ <td class="n">${i.type==='Motorcycles'?`<button class="ghost sm" onclick="sell('${i.sku}')">Sell 1</button>`:''} <button class="ghost sm" onclick="receive('${i.sku}')">Receive</button></td></tr>`).join('')}</table></div>`).join('')}
+ <div class="card"><h3>Stock movements</h3><table><tr><th>Date</th><th>SKU</th><th class="n">Qty</th><th>Reference</th></tr>${S.mov.filter(m=>skus.includes(m.sku)).slice(0,10).map(m=>`<tr><td>${m.date}</td><td>${m.sku}</td><td class="n ${m.q<0?'bad':'ok'}">${m.q>0?'+':''}${m.q}</td><td>${m.ref}</td></tr>`).join('')}</table></div>`;}
+function receive(sku){const i=S.inv.find(x=>x.sku===sku),q=+prompt('Quantity received for '+i.name+':',Math.max(i.min-i.qty,10));if(!q)return;
+ i.qty+=q;S.mov.unshift({date:TODAY,sku,q,ref:'Purchase received'});S.ap.push({co:i.co,who:'Supplier – '+i.name,inv:'(to receive)',date:TODAY,due:'2027-01-03',amt:q*i.cost});
+ log(`Received ${q} ${i.unit} ${i.name} → stock ${i.qty}, payable ${gsM(q*i.cost)} created`);toast('Stock and accounts payable updated');render();}
+function sell(sku){const i=S.inv.find(x=>x.sku===sku);if(!i.qty)return toast('Out of stock');i.qty--;const price=Math.round(i.cost*1.28);
+ S.mov.unshift({date:TODAY,sku,q:-1,ref:'Sale – '+gs(price)});S.ar.push({co:'moto',who:'Credit sales – customers',inv:'003-001-'+String(1300+S.nid++).padStart(7,'0'),date:TODAY,due:'2027-01-03',amt:price});
+ log(`Sold 1 × ${i.name} for ${gs(price)} → stock ${i.qty}, receivable created`);toast('Sale registered · stock and receivables updated');render();}
+
+// ================= GROUP =================
+function pgGroup(){
+ const rows=COMPANIES.slice(1).map(c=>{const f=S.fin[c.id],r=f.rev.reduce((a,b)=>a+b),k=f.cost.reduce((a,b)=>a+b);
+  const ar=S.ar.filter(x=>x.co===c.id).reduce((a,x)=>a+x.amt,0),ap=S.ap.filter(x=>x.co===c.id).reduce((a,x)=>a+x.amt,0);
+  return [c,r,k,ar,ap];});
+ const T=rows.reduce((a,x)=>[0,a[1]+x[1],a[2]+x[2],a[3]+x[3],a[4]+x[4]],[0,0,0,0,0]);
+ return `<h2>Group Overview</h2><div class="sub">One platform with separate books per company, and shared directors, accountant and HR</div>
+ <div class="note">Each company keeps its own accounting, inventory and reports. Management can switch company at the top or see everything consolidated. <b>Intercompany</b> work, such as Pietra renting a crane to Mafado, appears as a receivable in Pietra and a payable in Mafado, entered only once.</div>
+ <div class="card"><h3>Last 6 months by company (₲ M) <button class="ghost sm" onclick="csv([['Company','Revenue','Cost','Margin %'],...${JSON.stringify(rows.map(x=>[x[0].name,x[1],x[2],((x[1]-x[2])/x[1]*100).toFixed(1)]))}],'group.csv')">⬇ Export</button></h3>
+ <table><tr><th>Company</th><th class="n">Revenue</th><th class="n">Cost</th><th class="n">Margin</th><th>Share of group revenue</th><th class="n">Receivable</th><th class="n">Payable</th></tr>
+ ${rows.map(([c,r,k,ar,ap])=>`<tr class="click" onclick="co='${c.id}';$('#co').value='${c.id}';go('dash')"><td><b>${c.name}</b></td><td class="n">${r.toLocaleString('es-PY')}</td><td class="n">${k.toLocaleString('es-PY')}</td><td class="n ok">${((r-k)/r*100).toFixed(1)}%</td><td><div class="bar"><i style="width:${r/T[1]*100}%"></i></div></td><td class="n">${gsM(ar)}</td><td class="n">${gsM(ap)}</td></tr>`).join('')}
+ <tr class="tot"><td>Group total</td><td class="n">${T[1].toLocaleString('es-PY')}</td><td class="n">${T[2].toLocaleString('es-PY')}</td><td class="n">${((T[1]-T[2])/T[1]*100).toFixed(1)}%</td><td></td><td class="n">${gsM(T[3])}</td><td class="n">${gsM(T[4])}</td></tr></table></div>
+ <div class="card"><h3>Users & permissions</h3><table><tr><th>User</th><th>Companies</th><th>Modules</th></tr>
+ ${Object.values(ROLES).map(r=>`<tr><td><b>${r.name}</b></td><td>${r.cos==='all'?'All companies':r.cos.map(c=>COMPANIES.find(x=>x.id===c).name).join(', ')}</td><td>${r.pages.map(p=>NAV[p].replace(/^\S+ /,'')).join(' · ')}</td></tr>`).join('')}</table></div>`;}
+
+showLogin();
+</script>
+</body>
+</html>
