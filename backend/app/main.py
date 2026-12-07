@@ -390,7 +390,10 @@ def group(user: User = Depends(require("group")), db: Session = Depends(get_db))
 
 # ---------------- admin ----------------
 @app.post("/admin/reset")
-def reset(user: User = Depends(require("admin"))):
+def reset(user: User = Depends(require("admin")), db: Session = Depends(get_db)):
+    # Release this request's own session first: on Postgres its open read lock on "users"
+    # would otherwise block DROP TABLE inside seed() forever.
+    db.close()
     from .db import seed_lock
     from .seed import seed
     with seed_lock():
